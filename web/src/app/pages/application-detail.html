@@ -1,0 +1,106 @@
+<p><a routerLink="/demandes">← Retour à la liste</a></p>
+
+@if (application(); as file) {
+  <div class="heading">
+    <h1>{{ file.number }} — {{ products[file.product] }}</h1>
+    <span class="tag" [attr.data-status]="file.status">{{ statuses[file.status] }}</span>
+  </div>
+
+  <section class="card">
+    <h2>Renseignements déclarés</h2>
+    <dl class="facts">
+      <div><dt>Demandeur</dt><dd>{{ file.applicantName }}</dd></div>
+      <div><dt>Montant</dt><dd>{{ file.amount | currency }} sur {{ file.termMonths }} mois</dd></div>
+      <div><dt>But</dt><dd>{{ file.purpose }}</dd></div>
+      <div><dt>Revenu annuel brut</dt><dd>{{ file.annualGrossIncome | currency }}</dd></div>
+      <div><dt>Logement par mois</dt><dd>{{ file.monthlyHousingCost | currency }}</dd></div>
+      <div><dt>Autres dettes par mois</dt><dd>{{ file.monthlyDebtPayments | currency }}</dd></div>
+      <div><dt>Emploi</dt><dd>{{ employment[file.employmentStatus] }}, {{ file.employmentMonths }} mois</dd></div>
+      <div><dt>Soumise le</dt><dd>{{ file.submittedAt ? (file.submittedAt | date: 'yyyy-MM-dd HH:mm') : '—' }}</dd></div>
+    </dl>
+    @if (file.status === 'Draft' && file.allowedActions.includes('Submit')) {
+      <p><a [routerLink]="['/demandes', file.id, 'modifier']">Modifier le brouillon</a></p>
+    }
+  </section>
+
+  @if (file.assessment; as assessment) {
+    @if (assessment.evaluation; as evaluation) {
+      <section class="card">
+        <h2>Explication du score</h2>
+        <p class="hint">
+          Bureau de crédit (simulé) : cote {{ assessment.creditScore }},
+          {{ assessment.latePayments }} paiement(s) en retard.
+        </p>
+        <app-score-explanation [evaluation]="evaluation" />
+      </section>
+    }
+
+    @if (assessment.analystName) {
+      <section class="card">
+        <h2>Analyse et décision</h2>
+        <p><strong>Analyste :</strong> {{ assessment.analystName }}
+          @if (assessment.recommendsApproval !== null) {
+            — recommande {{ assessment.recommendsApproval ? "l'approbation" : 'le refus' }}
+          }
+        </p>
+        @if (assessment.analystComment) { <blockquote>{{ assessment.analystComment }}</blockquote> }
+        @if (assessment.decidedByName) {
+          <p>
+            <strong>Décision :</strong> {{ assessment.decidedByName }}
+            @if (assessment.isOverride) { <span class="tag danger">Dérogation au score</span> }
+          </p>
+        }
+        @if (assessment.decisionComment) { <blockquote>{{ assessment.decisionComment }}</blockquote> }
+      </section>
+    }
+  }
+
+  @if (buttons(file).length) {
+    <section class="card">
+      <h2>Actions</h2>
+      @if (file.assessment) {
+        <label>
+          Justification
+          <textarea [(ngModel)]="comment" rows="3" maxlength="2000"
+                    placeholder="Au moins 20 caractères si la décision contredit le score ou la recommandation."></textarea>
+        </label>
+      }
+      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+      <div class="actions">
+        @for (button of buttons(file); track button.label) {
+          <button type="button" [class]="button.style ?? ''" [disabled]="busy()" (click)="run(button, file)">
+            {{ button.label }}
+          </button>
+        }
+      </div>
+    </section>
+  } @else if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (audit(); as trail) {
+    <section class="card">
+      <h2>Journal d'audit</h2>
+      <p [class]="trail.chainValid ? 'hint' : 'error'">
+        {{ trail.chainValid ? 'Intégrité vérifiée : la chaîne de hachage est intacte.'
+                            : 'ALERTE : le journal a été altéré.' }}
+      </p>
+      <table>
+        <thead><tr><th>Quand</th><th>Qui</th><th>Action</th><th>Statut</th><th>Empreinte</th></tr></thead>
+        <tbody>
+          @for (line of trail.entries; track line.sequence) {
+            <tr>
+              <td>{{ line.at | date: 'yyyy-MM-dd HH:mm' }}</td>
+              <td>{{ line.actorName }}</td>
+              <td>{{ auditLabels[line.action] ?? line.action }}</td>
+              <td>{{ line.toStatus ? statuses[line.toStatus] : '' }}</td>
+              <td><code>{{ line.hash.slice(0, 12) }}</code></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+} @else if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
