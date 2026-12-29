@@ -485,3 +485,4 @@ obj/
 **/node_modules/
 **/dist/
 TestResults/
+.angular/
