@@ -1,0 +1,31 @@
+@if (auth.user(); as user) {
+  <header class="topbar">
+    <strong>Gestion des prêts</strong>
+    <nav aria-label="Navigation principale">
+      @if (auth.hasRole('manager')) {
+        <a routerLink="/tableau-de-bord" routerLinkActive="active">Tableau de bord</a>
+      }
+      @if (auth.hasRole('applicant', 'analyst', 'manager')) {
+        <a routerLink="/demandes" routerLinkActive="active">
+          {{ auth.hasRole('analyst', 'manager') ? 'File de travail' : 'Mes demandes' }}
+        </a>
+      }
+      @if (auth.hasRole('analyst', 'manager', 'admin')) {
+        <a routerLink="/politique" routerLinkActive="active">Politique de crédit</a>
+      }
+      @if (auth.hasRole('admin')) {
+        <a routerLink="/utilisateurs" routerLinkActive="active">Utilisateurs</a>
+      }
+    </nav>
+    <span class="who">
+      {{ user.fullName }}
+      @for (role of user.roles; track role) {
+        <span class="tag">{{ roleLabels[role] }}</span>
+      }
+    </span>
+    <button type="button" class="secondary" (click)="logout()">Déconnexion</button>
+  </header>
+}
+<main>
+  <router-outlet />
+</main>
