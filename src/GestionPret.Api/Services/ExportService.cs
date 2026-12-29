@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using ClosedXML.Excel;
 using GestionPret.Domain.Applications;
+using GestionPret.Domain.Scoring;
 using GestionPret.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,7 +26,7 @@ public sealed class ExportService(AppDbContext db)
         {
             a.Number, ProductName(a.Product), a.Amount, a.TermMonths, StatusName(a.Status),
             a.SubmittedAt!.Value.UtcDateTime, a.DecidedAt?.UtcDateTime, a.Evaluation?.Score,
-            a.Evaluation?.Recommendation.ToString(), a.IsOverride ? "Oui" : "Non", a.AnalystName, a.ApplicantName,
+            RecommendationName(a.Evaluation?.Recommendation), a.IsOverride ? "Oui" : "Non", a.AnalystName, a.ApplicantName,
         }).ToList();
     }
 
@@ -85,6 +86,14 @@ public sealed class ExportService(AppDbContext db)
 
         return text.IndexOfAny([';', '"', '\n', '\r']) >= 0 ? $"\"{text.Replace("\"", "\"\"")}\"" : text;
     }
+
+    private static string? RecommendationName(ScoreRecommendation? recommendation) => recommendation switch
+    {
+        ScoreRecommendation.Approve => "Approuver",
+        ScoreRecommendation.ManualReview => "Examen manuel",
+        ScoreRecommendation.Refuse => "Refuser",
+        _ => null,
+    };
 
     private static string ProductName(LoanProduct product) => product switch
     {
