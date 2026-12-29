@@ -71,7 +71,7 @@ public sealed class DemoSeeder(
         await Record(application, applicant, "created", created, null);
 
         // How far the file went: recent files are still in progress, old ones are decided.
-        var progress = random.NextDouble() + (ageInDays > 30 ? 0.35 : 0);
+        var progress = random.NextDouble() + (ageInDays > 30 ? 0.7 : 0);
         var at = created;
         DateTimeOffset Next(int maxHours) => at = Min(at.AddMinutes(random.Next(10, maxHours * 60)), now);
 
@@ -103,12 +103,13 @@ public sealed class DemoSeeder(
 
             if (progress >= 0.68)
             {
-                // A few manual-review files are decided against the analyst's recommendation.
-                var decision = evaluation.Recommendation == ScoreRecommendation.ManualReview && random.NextDouble() < 0.15 ? !approve : approve;
+                // A few decisions go against the analyst or the score (a justified override).
+                var overrideRate = evaluation.Recommendation == ScoreRecommendation.ManualReview ? 0.15 : 0.05;
+                var decision = random.NextDouble() < overrideRate ? !approve : approve;
                 decision = decision && !evaluation.HasKnockout;
                 from = application.Status;
                 application.Decide(manager, decision, decision
-                    ? "Dossier conforme à la politique de crédit en vigueur."
+                    ? "Approuvée : dossier conforme à la tolérance au risque après examen des garanties."
                     : "Demande refusée : le risque dépasse la tolérance de la politique.", Next(48));
                 await Record(application, manager, decision ? "approved" : "refused", at, from, new { application.IsOverride });
             }
