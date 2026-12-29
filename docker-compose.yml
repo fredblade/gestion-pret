@@ -1,0 +1,48 @@
+# Local demonstration: synthetic data, ports bound to this machine only.
+name: gestion-pret
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: gestionpret
+      POSTGRES_USER: gestionpret
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-demo-only}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gestionpret -d gestionpret"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      ConnectionStrings__Database: Host=db;Database=gestionpret;Username=gestionpret;Password=${POSTGRES_PASSWORD:-local-demo-only}
+      Database__MigrateOnStartup: "true"
+      Demo__Enabled: "true"
+      Demo__Password: ${DEMO_PASSWORD:-Demo-Pret-2026!}
+      Proxy__Trusted: "true"
+      RateLimiting__AuthPerMinute: "30"
+    ports:
+      - "127.0.0.1:8085:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q Healthy <&3"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:4300:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db-data:
