@@ -1,6 +1,9 @@
 import { Component, computed, input } from '@angular/core';
 
-export interface Bar { label: string; value: number; }
+export interface Bar {
+  label: string;
+  value: number;
+}
 
 /** Horizontal bars for one series: one hue, value written at the end of each bar. */
 @Component({

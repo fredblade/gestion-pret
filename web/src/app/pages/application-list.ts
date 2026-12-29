@@ -29,7 +29,9 @@ import { ApplicationSummary, LoanStatus, Page } from '../core/models';
         </select>
       </label>
       @if (staff()) {
-        <label>Recherche <input name="search" [(ngModel)]="search" placeholder="Numéro ou nom" /></label>
+        <label
+          >Recherche <input name="search" [(ngModel)]="search" placeholder="Numéro ou nom"
+        /></label>
       }
       <label>
         Tri
@@ -52,7 +54,9 @@ import { ApplicationSummary, LoanStatus, Page } from '../core/models';
           <thead>
             <tr>
               <th>Numéro</th>
-              @if (staff()) { <th>Demandeur</th> }
+              @if (staff()) {
+                <th>Demandeur</th>
+              }
               <th>Produit</th>
               <th class="num">Montant</th>
               <th>Statut</th>
@@ -67,11 +71,19 @@ import { ApplicationSummary, LoanStatus, Page } from '../core/models';
           <tbody>
             @for (item of page.items; track item.id) {
               <tr>
-                <td><a [routerLink]="['/demandes', item.id]">{{ item.number }}</a></td>
-                @if (staff()) { <td>{{ item.applicantName }}</td> }
+                <td>
+                  <a [routerLink]="['/demandes', item.id]">{{ item.number }}</a>
+                </td>
+                @if (staff()) {
+                  <td>{{ item.applicantName }}</td>
+                }
                 <td>{{ products[item.product] }}</td>
                 <td class="num">{{ item.amount | currency }}</td>
-                <td><span class="tag" [attr.data-status]="item.status">{{ statusLabels[item.status] }}</span></td>
+                <td>
+                  <span class="tag" [attr.data-status]="item.status">{{
+                    statusLabels[item.status]
+                  }}</span>
+                </td>
                 <td>{{ item.submittedAt ? (item.submittedAt | date: 'yyyy-MM-dd') : '—' }}</td>
                 @if (staff()) {
                   <td class="num">{{ item.score ?? '—' }}</td>
@@ -80,17 +92,29 @@ import { ApplicationSummary, LoanStatus, Page } from '../core/models';
                 }
               </tr>
             } @empty {
-              <tr><td [attr.colspan]="staff() ? 9 : 5">Aucune demande.</td></tr>
+              <tr>
+                <td [attr.colspan]="staff() ? 9 : 5">Aucune demande.</td>
+              </tr>
             }
           </tbody>
         </table>
       </div>
       <div class="pager">
-        <button type="button" class="secondary" [disabled]="page.page <= 1" (click)="load(page.page - 1)">
+        <button
+          type="button"
+          class="secondary"
+          [disabled]="page.page <= 1"
+          (click)="load(page.page - 1)"
+        >
           Précédent
         </button>
         <span>Page {{ page.page }} de {{ pageCount() }} ({{ page.total }} demandes)</span>
-        <button type="button" class="secondary" [disabled]="page.page >= pageCount()" (click)="load(page.page + 1)">
+        <button
+          type="button"
+          class="secondary"
+          [disabled]="page.page >= pageCount()"
+          (click)="load(page.page + 1)"
+        >
           Suivant
         </button>
       </div>
@@ -128,7 +152,13 @@ export class ApplicationListPage implements OnInit {
 
   protected load(page: number): void {
     this.api
-      .applications({ page, pageSize: 15, status: this.status, search: this.search, sort: this.sort })
+      .applications({
+        page,
+        pageSize: 15,
+        status: this.status,
+        search: this.search,
+        sort: this.sort,
+      })
       .subscribe({
         next: (result) => {
           this.result.set(result);

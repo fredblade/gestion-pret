@@ -4,7 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../core/api';
 import { errorMessage } from '../core/errors';
-import { AUDIT_ACTION_LABELS, EMPLOYMENT_LABELS, PRODUCT_LABELS, STATUS_LABELS } from '../core/labels';
+import {
+  AUDIT_ACTION_LABELS,
+  EMPLOYMENT_LABELS,
+  PRODUCT_LABELS,
+  STATUS_LABELS,
+} from '../core/labels';
 import { ApplicationDetail, Audit, LoanAction } from '../core/models';
 import { ScoreExplanation } from '../shared/score-explanation';
 
@@ -22,11 +27,37 @@ const BUTTONS: ActionButton[] = [
   { action: 'Submit', label: 'Soumettre la demande', path: 'submit' },
   { action: 'Withdraw', label: 'Retirer la demande', path: 'withdraw', style: 'secondary' },
   { action: 'StartReview', label: 'Prendre en charge', path: 'start-review' },
-  { action: 'Recommend', label: "Recommander l'approbation", path: 'recommendation', approve: true, needsComment: true },
-  { action: 'Recommend', label: 'Recommander le refus', path: 'recommendation', approve: false, needsComment: true, style: 'danger' },
+  {
+    action: 'Recommend',
+    label: "Recommander l'approbation",
+    path: 'recommendation',
+    approve: true,
+    needsComment: true,
+  },
+  {
+    action: 'Recommend',
+    label: 'Recommander le refus',
+    path: 'recommendation',
+    approve: false,
+    needsComment: true,
+    style: 'danger',
+  },
   { action: 'Approve', label: 'Approuver', path: 'decision', approve: true, needsComment: true },
-  { action: 'Refuse', label: 'Refuser', path: 'decision', approve: false, needsComment: true, style: 'danger' },
-  { action: 'ReturnToAnalyst', label: "Retourner à l'analyste", path: 'return', needsComment: true, style: 'secondary' },
+  {
+    action: 'Refuse',
+    label: 'Refuser',
+    path: 'decision',
+    approve: false,
+    needsComment: true,
+    style: 'danger',
+  },
+  {
+    action: 'ReturnToAnalyst',
+    label: "Retourner à l'analyste",
+    path: 'return',
+    needsComment: true,
+    style: 'secondary',
+  },
 ];
 
 @Component({

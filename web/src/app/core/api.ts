@@ -2,8 +2,18 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
-  ApplicationDetail, ApplicationSummary, Audit, Dashboard, LoanDetails, LoanStatus, Page, Policy,
-  PolicyDefinition, PolicyImpact, Role, User,
+  ApplicationDetail,
+  ApplicationSummary,
+  Audit,
+  Dashboard,
+  LoanDetails,
+  LoanStatus,
+  Page,
+  Policy,
+  PolicyDefinition,
+  PolicyImpact,
+  Role,
+  User,
 } from './models';
 
 export interface ListQuery {

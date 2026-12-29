@@ -1,15 +1,29 @@
 export type Role = 'applicant' | 'analyst' | 'manager' | 'admin';
 export type LoanStatus =
-  | 'Draft' | 'Submitted' | 'UnderReview' | 'PendingApproval' | 'Approved' | 'Refused' | 'Withdrawn';
+  'Draft' | 'Submitted' | 'UnderReview' | 'PendingApproval' | 'Approved' | 'Refused' | 'Withdrawn';
 export type LoanProduct = 'Personal' | 'Auto' | 'Renovation';
 export type EmploymentStatus = 'Permanent' | 'Contract' | 'SelfEmployed' | 'Retired' | 'Unemployed';
 export type LoanAction =
-  | 'Submit' | 'Withdraw' | 'StartReview' | 'Recommend' | 'Approve' | 'Refuse' | 'ReturnToAnalyst';
+  'Submit' | 'Withdraw' | 'StartReview' | 'Recommend' | 'Approve' | 'Refuse' | 'ReturnToAnalyst';
 export type Recommendation = 'Approve' | 'ManualReview' | 'Refuse';
 
-export interface User { id: string; email: string; fullName: string; roles: Role[]; }
-export interface Session { token: string; expiresAt: string; user: User; }
-export interface Page<T> { items: T[]; page: number; pageSize: number; total: number; }
+export interface User {
+  id: string;
+  email: string;
+  fullName: string;
+  roles: Role[];
+}
+export interface Session {
+  token: string;
+  expiresAt: string;
+  user: User;
+}
+export interface Page<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
 
 export interface LoanDetails {
   product: LoanProduct;
@@ -95,9 +109,15 @@ export interface AuditLine {
   toStatus: LoanStatus | null;
   hash: string;
 }
-export interface Audit { chainValid: boolean; entries: AuditLine[]; }
+export interface Audit {
+  chainValid: boolean;
+  entries: AuditLine[];
+}
 
-export interface CountByKey { key: string; count: number; }
+export interface CountByKey {
+  key: string;
+  count: number;
+}
 export interface MonthActivity {
   month: string;
   submitted: number;
@@ -119,8 +139,17 @@ export interface Dashboard {
   monthly: MonthActivity[];
 }
 
-export interface ScoreBand { upTo: number | null; points: number; knockout: boolean; }
-export interface ScoringRule { code: string; label: string; metric: string; bands: ScoreBand[]; }
+export interface ScoreBand {
+  upTo: number | null;
+  points: number;
+  knockout: boolean;
+}
+export interface ScoringRule {
+  code: string;
+  label: string;
+  metric: string;
+  bands: ScoreBand[];
+}
 export interface PolicyDefinition {
   annualRates: Record<LoanProduct, number>;
   rules: ScoringRule[];
@@ -134,7 +163,12 @@ export interface Policy {
   createdByName: string;
   createdAt: string;
 }
-export interface RecommendationCounts { approve: number; manualReview: number; refuse: number; averageScore: number; }
+export interface RecommendationCounts {
+  approve: number;
+  manualReview: number;
+  refuse: number;
+  averageScore: number;
+}
 export interface PolicyImpact {
   applications: number;
   changed: number;

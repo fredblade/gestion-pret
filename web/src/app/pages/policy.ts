@@ -11,8 +11,12 @@ import { Policy, PolicyDefinition, PolicyImpact } from '../core/models';
   imports: [FormsModule, DatePipe],
   template: `
     <h1>Politique de crédit</h1>
-    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-    @if (message()) { <p class="success" role="status">{{ message() }}</p> }
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+    @if (message()) {
+      <p class="success" role="status">{{ message() }}</p>
+    }
 
     @if (draft(); as policy) {
       <section class="card">
@@ -23,8 +27,12 @@ import { Policy, PolicyDefinition, PolicyImpact } from '../core/models';
         </p>
         <fieldset [disabled]="!editable()">
           <legend>Seuils et taux</legend>
-          <label>Approbation à partir de <input type="number" [(ngModel)]="policy.approveAt" /></label>
-          <label>Examen manuel à partir de <input type="number" [(ngModel)]="policy.reviewAt" /></label>
+          <label
+            >Approbation à partir de <input type="number" [(ngModel)]="policy.approveAt"
+          /></label>
+          <label
+            >Examen manuel à partir de <input type="number" [(ngModel)]="policy.reviewAt"
+          /></label>
           @for (product of products; track product.value) {
             <label>
               Taux annuel — {{ product.label }}
@@ -36,17 +44,42 @@ import { Policy, PolicyDefinition, PolicyImpact } from '../core/models';
           <fieldset [disabled]="!editable()">
             <legend>{{ rule.label }}</legend>
             <table>
-              <thead><tr><th>Tranche : moins de</th><th>Points</th><th>Éliminatoire</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Tranche : moins de</th>
+                  <th>Points</th>
+                  <th>Éliminatoire</th>
+                </tr>
+              </thead>
               <tbody>
                 @for (band of rule.bands; track $index) {
                   <tr>
                     <td>
-                      @if (band.upTo === null) { le reste } @else {
-                        <input type="number" step="any" [(ngModel)]="band.upTo" [attr.aria-label]="'Borne ' + rule.code" />
+                      @if (band.upTo === null) {
+                        le reste
+                      } @else {
+                        <input
+                          type="number"
+                          step="any"
+                          [(ngModel)]="band.upTo"
+                          [attr.aria-label]="'Borne ' + rule.code"
+                        />
                       }
                     </td>
-                    <td><input type="number" [(ngModel)]="band.points" [attr.aria-label]="'Points ' + rule.code" /></td>
-                    <td><input type="checkbox" [(ngModel)]="band.knockout" [attr.aria-label]="'Éliminatoire ' + rule.code" /></td>
+                    <td>
+                      <input
+                        type="number"
+                        [(ngModel)]="band.points"
+                        [attr.aria-label]="'Points ' + rule.code"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="checkbox"
+                        [(ngModel)]="band.knockout"
+                        [attr.aria-label]="'Éliminatoire ' + rule.code"
+                      />
+                    </td>
                   </tr>
                 }
               </tbody>
@@ -55,16 +88,40 @@ import { Policy, PolicyDefinition, PolicyImpact } from '../core/models';
         }
         @if (editable()) {
           <div class="actions">
-            <button type="button" class="secondary" (click)="simulate(policy)">Simuler l'impact</button>
+            <button type="button" class="secondary" (click)="simulate(policy)">
+              Simuler l'impact
+            </button>
           </div>
         }
         @if (impact(); as i) {
-          <h3>Impact sur {{ i.applications }} demandes soumises : {{ i.changed }} changeraient d'avis</h3>
+          <h3>
+            Impact sur {{ i.applications }} demandes soumises : {{ i.changed }} changeraient d'avis
+          </h3>
           <table>
-            <thead><tr><th>Politique</th><th class="num">Approuver</th><th class="num">Examen</th><th class="num">Refuser</th><th class="num">Score moyen</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Politique</th>
+                <th class="num">Approuver</th>
+                <th class="num">Examen</th>
+                <th class="num">Refuser</th>
+                <th class="num">Score moyen</th>
+              </tr>
+            </thead>
             <tbody>
-              <tr><td>En vigueur</td><td class="num">{{ i.current.approve }}</td><td class="num">{{ i.current.manualReview }}</td><td class="num">{{ i.current.refuse }}</td><td class="num">{{ i.current.averageScore }}</td></tr>
-              <tr><td>Proposée</td><td class="num">{{ i.proposed.approve }}</td><td class="num">{{ i.proposed.manualReview }}</td><td class="num">{{ i.proposed.refuse }}</td><td class="num">{{ i.proposed.averageScore }}</td></tr>
+              <tr>
+                <td>En vigueur</td>
+                <td class="num">{{ i.current.approve }}</td>
+                <td class="num">{{ i.current.manualReview }}</td>
+                <td class="num">{{ i.current.refuse }}</td>
+                <td class="num">{{ i.current.averageScore }}</td>
+              </tr>
+              <tr>
+                <td>Proposée</td>
+                <td class="num">{{ i.proposed.approve }}</td>
+                <td class="num">{{ i.proposed.manualReview }}</td>
+                <td class="num">{{ i.proposed.refuse }}</td>
+                <td class="num">{{ i.proposed.averageScore }}</td>
+              </tr>
             </tbody>
           </table>
         }

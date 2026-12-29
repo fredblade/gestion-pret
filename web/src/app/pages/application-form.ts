@@ -7,7 +7,10 @@ import { EMPLOYMENT_LABELS, options, PRODUCT_LABELS } from '../core/labels';
 import { EmploymentStatus, LoanProduct } from '../core/models';
 
 /** Mirrors ProductLimits on the server, which remains the authority. */
-export const PRODUCT_LIMITS: Record<LoanProduct, { min: number; max: number; minTerm: number; maxTerm: number }> = {
+export const PRODUCT_LIMITS: Record<
+  LoanProduct,
+  { min: number; max: number; minTerm: number; maxTerm: number }
+> = {
   Personal: { min: 1000, max: 50000, minTerm: 6, maxTerm: 60 },
   Auto: { min: 5000, max: 100000, minTerm: 12, maxTerm: 96 },
   Renovation: { min: 5000, max: 150000, minTerm: 12, maxTerm: 120 },
@@ -31,15 +34,23 @@ export const PRODUCT_LIMITS: Record<LoanProduct, { min: number; max: number; min
         <label>Montant ($) <input type="number" formControlName="amount" /></label>
         <label>Durée (mois) <input type="number" formControlName="termMonths" /></label>
         <p class="hint">
-          De {{ limit().min }} $ à {{ limit().max }} $, sur {{ limit().minTerm }} à {{ limit().maxTerm }} mois.
+          De {{ limit().min }} $ à {{ limit().max }} $, sur {{ limit().minTerm }} à
+          {{ limit().maxTerm }} mois.
         </p>
         <label>But du prêt <input formControlName="purpose" maxlength="500" /></label>
       </fieldset>
       <fieldset>
         <legend>Votre situation</legend>
-        <label>Revenu annuel brut ($) <input type="number" formControlName="annualGrossIncome" /></label>
-        <label>Coût mensuel du logement ($) <input type="number" formControlName="monthlyHousingCost" /></label>
-        <label>Autres paiements de dettes par mois ($) <input type="number" formControlName="monthlyDebtPayments" /></label>
+        <label
+          >Revenu annuel brut ($) <input type="number" formControlName="annualGrossIncome"
+        /></label>
+        <label
+          >Coût mensuel du logement ($) <input type="number" formControlName="monthlyHousingCost"
+        /></label>
+        <label
+          >Autres paiements de dettes par mois ($)
+          <input type="number" formControlName="monthlyDebtPayments"
+        /></label>
         <label>
           Statut d'emploi
           <select formControlName="employmentStatus">
@@ -48,7 +59,10 @@ export const PRODUCT_LIMITS: Record<LoanProduct, { min: number; max: number; min
             }
           </select>
         </label>
-        <label>Ancienneté dans l'emploi actuel (mois) <input type="number" formControlName="employmentMonths" /></label>
+        <label
+          >Ancienneté dans l'emploi actuel (mois)
+          <input type="number" formControlName="employmentMonths"
+        /></label>
       </fieldset>
       @if (error()) {
         <p class="error" role="alert">{{ error() }}</p>

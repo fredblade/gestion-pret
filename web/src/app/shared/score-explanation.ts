@@ -9,20 +9,27 @@ import { ScoreResult } from '../core/models';
   template: `
     @let result = evaluation();
     <div class="score-head">
-      <p class="score"><strong>{{ result.score }}</strong> / 100</p>
+      <p class="score">
+        <strong>{{ result.score }}</strong> / 100
+      </p>
       <p>
         Avis du moteur : <strong>{{ labels[result.recommendation] }}</strong><br />
         <span class="hint">
-          Approbation à partir de {{ result.approveAt }}, examen manuel à partir de {{ result.reviewAt }}.
-          Politique version {{ result.policyVersion }}.
-          Paiement estimé : {{ result.monthlyPayment | currency }} par mois à
+          Approbation à partir de {{ result.approveAt }}, examen manuel à partir de
+          {{ result.reviewAt }}. Politique version {{ result.policyVersion }}. Paiement estimé :
+          {{ result.monthlyPayment | currency }} par mois à
           {{ result.annualRate | percent: '1.1-2' }}.
         </span>
       </p>
     </div>
     <table>
       <thead>
-        <tr><th>Règle</th><th>Valeur</th><th>Tranche atteinte</th><th class="num">Points</th></tr>
+        <tr>
+          <th>Règle</th>
+          <th>Valeur</th>
+          <th>Tranche atteinte</th>
+          <th class="num">Points</th>
+        </tr>
       </thead>
       <tbody>
         @for (rule of result.rules; track rule.code) {
@@ -31,7 +38,9 @@ import { ScoreResult } from '../core/models';
             <td>{{ rule.displayValue }}</td>
             <td>
               {{ rule.band }}
-              @if (rule.knockout) { <strong class="tag danger">Éliminatoire</strong> }
+              @if (rule.knockout) {
+                <strong class="tag danger">Éliminatoire</strong>
+              }
             </td>
             <td class="num">
               <span class="meter" aria-hidden="true">

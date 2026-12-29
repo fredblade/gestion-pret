@@ -50,6 +50,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
 };
 
 /** Typed entries of a label map, for select lists. */
-export function options<K extends string>(labels: Record<K, string>): { value: K; label: string }[] {
+export function options<K extends string>(
+  labels: Record<K, string>,
+): { value: K; label: string }[] {
   return (Object.keys(labels) as K[]).map((value) => ({ value, label: labels[value] }));
 }

@@ -14,19 +14,36 @@ import { DecisionChart } from '../shared/decision-chart';
       <h1>Tableau de bord</h1>
       <div class="actions">
         <button type="button" class="secondary" (click)="download('csv')">Exporter en CSV</button>
-        <button type="button" class="secondary" (click)="download('xlsx')">Exporter vers Excel</button>
+        <button type="button" class="secondary" (click)="download('xlsx')">
+          Exporter vers Excel
+        </button>
       </div>
     </div>
-    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
 
     @if (data(); as d) {
       <div class="tiles">
-        <div class="card"><span>Demandes soumises</span><strong>{{ d.submitted }}</strong></div>
-        <div class="card"><span>En cours de traitement</span><strong>{{ d.pending }}</strong></div>
-        <div class="card"><span>Taux d'approbation</span><strong>{{ d.approvalRate | percent: '1.0-1' }}</strong></div>
-        <div class="card"><span>Montant approuvé</span><strong>{{ d.approvedAmount | currency: 'CAD' : 'symbol-narrow' : '1.0-0' }}</strong></div>
-        <div class="card"><span>Délai médian de décision</span><strong>{{ d.medianDaysToDecision }} j</strong></div>
-        <div class="card"><span>Dérogations au score</span><strong>{{ d.overrides }}</strong></div>
+        <div class="card">
+          <span>Demandes soumises</span><strong>{{ d.submitted }}</strong>
+        </div>
+        <div class="card">
+          <span>En cours de traitement</span><strong>{{ d.pending }}</strong>
+        </div>
+        <div class="card">
+          <span>Taux d'approbation</span><strong>{{ d.approvalRate | percent: '1.0-1' }}</strong>
+        </div>
+        <div class="card">
+          <span>Montant approuvé</span
+          ><strong>{{ d.approvedAmount | currency: 'CAD' : 'symbol-narrow' : '1.0-0' }}</strong>
+        </div>
+        <div class="card">
+          <span>Délai médian de décision</span><strong>{{ d.medianDaysToDecision }} j</strong>
+        </div>
+        <div class="card">
+          <span>Dérogations au score</span><strong>{{ d.overrides }}</strong>
+        </div>
       </div>
 
       <section class="card">
@@ -35,10 +52,24 @@ import { DecisionChart } from '../shared/decision-chart';
         <details>
           <summary>Voir les données</summary>
           <table>
-            <thead><tr><th>Mois</th><th class="num">Soumises</th><th class="num">Approuvées</th><th class="num">Refusées</th><th class="num">Montant approuvé</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Mois</th>
+                <th class="num">Soumises</th>
+                <th class="num">Approuvées</th>
+                <th class="num">Refusées</th>
+                <th class="num">Montant approuvé</th>
+              </tr>
+            </thead>
             <tbody>
               @for (m of d.monthly; track m.month) {
-                <tr><td>{{ m.month }}</td><td class="num">{{ m.submitted }}</td><td class="num">{{ m.approved }}</td><td class="num">{{ m.refused }}</td><td class="num">{{ m.approvedAmount | currency }}</td></tr>
+                <tr>
+                  <td>{{ m.month }}</td>
+                  <td class="num">{{ m.submitted }}</td>
+                  <td class="num">{{ m.approved }}</td>
+                  <td class="num">{{ m.refused }}</td>
+                  <td class="num">{{ m.approvedAmount | currency }}</td>
+                </tr>
               }
             </tbody>
           </table>
@@ -46,8 +77,14 @@ import { DecisionChart } from '../shared/decision-chart';
       </section>
 
       <div class="columns">
-        <section class="card"><h2>Demandes par statut</h2><app-bar-list [bars]="statusBars()" /></section>
-        <section class="card"><h2>Répartition des scores</h2><app-bar-list [bars]="scoreBars()" /></section>
+        <section class="card">
+          <h2>Demandes par statut</h2>
+          <app-bar-list [bars]="statusBars()" />
+        </section>
+        <section class="card">
+          <h2>Répartition des scores</h2>
+          <app-bar-list [bars]="scoreBars()" />
+        </section>
       </div>
     }
   `,
@@ -58,7 +95,10 @@ export class DashboardPage implements OnInit {
   protected readonly data = signal<Dashboard | null>(null);
   protected readonly error = signal('');
   protected readonly statusBars = computed(() =>
-    (this.data()?.byStatus ?? []).map((s) => ({ label: STATUS_LABELS[s.key as LoanStatus], value: s.count })),
+    (this.data()?.byStatus ?? []).map((s) => ({
+      label: STATUS_LABELS[s.key as LoanStatus],
+      value: s.count,
+    })),
   );
   protected readonly scoreBars = computed(() =>
     (this.data()?.scoreBuckets ?? []).map((s) => ({ label: s.key, value: s.count })),

@@ -26,7 +26,9 @@ export class AuthService {
   }
 
   login(email: string, password: string): Observable<Session> {
-    return this.http.post<Session>('/api/auth/login', { email, password }).pipe(tap((s) => this.start(s)));
+    return this.http
+      .post<Session>('/api/auth/login', { email, password })
+      .pipe(tap((s) => this.start(s)));
   }
 
   register(email: string, fullName: string, password: string): Observable<Session> {
@@ -60,7 +62,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
   const token = auth.token();
-  const authorized = token ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : request;
+  const authorized = token
+    ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+    : request;
 
   return next(authorized).pipe(
     catchError((error: HttpErrorResponse) => {

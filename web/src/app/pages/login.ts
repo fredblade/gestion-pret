@@ -13,11 +13,16 @@ import { errorMessage } from '../core/errors';
         @if (registering()) {
           <label>Nom complet <input formControlName="fullName" autocomplete="name" /></label>
         }
-        <label>Courriel <input formControlName="email" type="email" autocomplete="username" /></label>
+        <label
+          >Courriel <input formControlName="email" type="email" autocomplete="username"
+        /></label>
         <label>
           Mot de passe
-          <input formControlName="password" type="password"
-                 [autocomplete]="registering() ? 'new-password' : 'current-password'" />
+          <input
+            formControlName="password"
+            type="password"
+            [autocomplete]="registering() ? 'new-password' : 'current-password'"
+          />
         </label>
         @if (registering()) {
           <p class="hint">Au moins 12 caractères, avec majuscule, minuscule, chiffre et symbole.</p>
@@ -25,7 +30,9 @@ import { errorMessage } from '../core/errors';
         @if (error()) {
           <p class="error" role="alert">{{ error() }}</p>
         }
-        <button type="submit" [disabled]="busy()">{{ registering() ? 'Créer le compte' : 'Se connecter' }}</button>
+        <button type="submit" [disabled]="busy()">
+          {{ registering() ? 'Créer le compte' : 'Se connecter' }}
+        </button>
       </form>
       <button type="button" class="link" (click)="toggle()">
         {{ registering() ? "J'ai déjà un compte" : 'Faire une première demande : créer un compte' }}

@@ -8,11 +8,19 @@ import { Page, Role, User } from '../core/models';
 @Component({
   template: `
     <h1>Utilisateurs</h1>
-    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
     @if (result(); as page) {
       <div class="card table-wrap">
         <table>
-          <thead><tr><th>Nom</th><th>Courriel</th><th>Rôles</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Courriel</th>
+              <th>Rôles</th>
+            </tr>
+          </thead>
           <tbody>
             @for (user of page.items; track user.id) {
               <tr>
@@ -21,9 +29,12 @@ import { Page, Role, User } from '../core/models';
                 <td>
                   @for (role of roles; track role.value) {
                     <label class="inline">
-                      <input type="checkbox" [checked]="user.roles.includes(role.value)"
-                             [disabled]="user.id === auth.user()?.id"
-                             (change)="toggle(user, role.value)" />
+                      <input
+                        type="checkbox"
+                        [checked]="user.roles.includes(role.value)"
+                        [disabled]="user.id === auth.user()?.id"
+                        (change)="toggle(user, role.value)"
+                      />
                       {{ role.label }}
                     </label>
                   }
@@ -34,9 +45,23 @@ import { Page, Role, User } from '../core/models';
         </table>
       </div>
       <div class="pager">
-        <button type="button" class="secondary" [disabled]="page.page <= 1" (click)="load(page.page - 1)">Précédent</button>
+        <button
+          type="button"
+          class="secondary"
+          [disabled]="page.page <= 1"
+          (click)="load(page.page - 1)"
+        >
+          Précédent
+        </button>
         <span>{{ page.total }} comptes</span>
-        <button type="button" class="secondary" [disabled]="page.page * page.pageSize >= page.total" (click)="load(page.page + 1)">Suivant</button>
+        <button
+          type="button"
+          class="secondary"
+          [disabled]="page.page * page.pageSize >= page.total"
+          (click)="load(page.page + 1)"
+        >
+          Suivant
+        </button>
       </div>
     }
   `,
@@ -61,7 +86,9 @@ export class UsersPage implements OnInit {
   }
 
   protected toggle(user: User, role: Role): void {
-    const roles = user.roles.includes(role) ? user.roles.filter((r) => r !== role) : [...user.roles, role];
+    const roles = user.roles.includes(role)
+      ? user.roles.filter((r) => r !== role)
+      : [...user.roles, role];
     const page = this.result()!.page;
     this.api.setRoles(user.id, roles).subscribe({
       next: () => {
