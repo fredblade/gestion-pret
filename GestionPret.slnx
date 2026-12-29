@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GestionPret.Api/GestionPret.Api.csproj" />
+    <Project Path="src/GestionPret.Domain/GestionPret.Domain.csproj" />
+    <Project Path="src/GestionPret.Infrastructure/GestionPret.Infrastructure.csproj" />
+  </Folder>
+</Solution>
