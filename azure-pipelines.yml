@@ -1,0 +1,76 @@
+# Azure DevOps equivalent of the GitHub workflow, plus a gated deployment to staging.
+# Not yet run in a real Azure DevOps organisation. It needs:
+#   - a service connection named "azure-gestion-pret",
+#   - a variable group "gestion-pret-staging" holding DATABASE_PASSWORD, JWT_SIGNING_KEY,
+#     ADMIN_EMAIL, ADMIN_PASSWORD and ALERT_EMAIL (secrets marked as such),
+#   - an environment "staging" with an approval check.
+trigger:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Verify
+    jobs:
+      - job: Api
+        steps:
+          - task: UseDotNet@2
+            inputs:
+              version: 10.0.x
+          - script: dotnet restore GestionPret.slnx
+          - script: dotnet format GestionPret.slnx --verify-no-changes --no-restore
+          - script: dotnet test GestionPret.slnx
+          - script: |
+              dotnet list GestionPret.slnx package --vulnerable --include-transitive | tee audit.txt
+              ! grep -q "has the following vulnerable packages" audit.txt
+            displayName: Dependency scan (NuGet)
+      - job: Web
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: 24.x
+          - script: |
+              npm ci
+              npm run lint
+              npm test -- --watch=false
+              npm run build
+              npm audit --audit-level=high
+            workingDirectory: web
+
+  - stage: DeployStaging
+    dependsOn: Verify
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    variables:
+      - group: gestion-pret-staging
+      - name: resourceGroup
+        value: rg-gestion-pret-staging
+    jobs:
+      - deployment: Staging
+        environment: staging
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - task: AzureCLI@2
+                  displayName: Infrastructure, images, applications
+                  inputs:
+                    azureSubscription: azure-gestion-pret
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      az deployment group create -g "$(resourceGroup)" -p infra/main.bicepparam
+                      acr=$(az acr list -g "$(resourceGroup)" --query '[0].name' -o tsv)
+                      az acr build -r "$acr" -t "api:$(Build.BuildId)" .
+                      az acr build -r "$acr" -t "web:$(Build.BuildId)" ./web
+                      az deployment group create -g "$(resourceGroup)" -p infra/main.bicepparam \
+                        -p deployApps=true imageTag="$(Build.BuildId)"
+                  env:
+                    DATABASE_PASSWORD: $(DATABASE_PASSWORD)
+                    JWT_SIGNING_KEY: $(JWT_SIGNING_KEY)
+                    ADMIN_EMAIL: $(ADMIN_EMAIL)
+                    ADMIN_PASSWORD: $(ADMIN_PASSWORD)
+                    ALERT_EMAIL: $(ALERT_EMAIL)
