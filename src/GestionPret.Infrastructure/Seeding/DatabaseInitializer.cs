@@ -38,7 +38,11 @@ public sealed class DatabaseInitializer(
     }
 
     /// <summary>Creates a user with roles, or returns the existing one with that e-mail.</summary>
-    public async Task<AppUser> EnsureUserAsync(string email, string fullName, string password, params string[] userRoles)
+    public Task<AppUser> EnsureUserAsync(string email, string fullName, string password, params string[] userRoles) =>
+        EnsureUserAsync(Guid.CreateVersion7(), email, fullName, password, userRoles);
+
+    /// <summary>Same, with a chosen id: the demo seed needs identical ids from one run to the next.</summary>
+    public async Task<AppUser> EnsureUserAsync(Guid id, string email, string fullName, string password, params string[] userRoles)
     {
         var user = await users.FindByEmailAsync(email);
         if (user is not null)
@@ -46,7 +50,7 @@ public sealed class DatabaseInitializer(
             return user;
         }
 
-        user = new AppUser { Id = Guid.CreateVersion7(), UserName = email, Email = email, FullName = fullName };
+        user = new AppUser { Id = id, UserName = email, Email = email, FullName = fullName };
         Ensure(await users.CreateAsync(user, password));
         Ensure(await users.AddToRolesAsync(user, userRoles));
         return user;

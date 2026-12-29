@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using GestionPret.Domain;
 using GestionPret.Domain.Applications;
 using GestionPret.Domain.Scoring;
@@ -123,7 +125,9 @@ public sealed class DemoSeeder(
 
     private async Task<Actor> CreateActor(string email, string name, string password, string role)
     {
-        var user = await initializer.EnsureUserAsync(email, name, password, role);
+        // The simulated credit bureau derives its figures from the id, so the id must be stable.
+        var id = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(email)).AsSpan(0, 16));
+        var user = await initializer.EnsureUserAsync(id, email, name, password, role);
         return new Actor(user.Id, user.FullName, [role]);
     }
 
