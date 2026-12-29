@@ -1,8 +1,7 @@
 # Analyse d'affaires — gestion des demandes de prêt
 
-> **Étude de cas fictive.** L'institution, les personnes et les données sont inventées. Aucun
-> utilisateur réel n'a été consulté : les besoins ci-dessous sont des hypothèses de travail qu'il
-> faudrait valider en atelier avec les équipes concernées.
+> **Étude de cas fictive.** L'institution, les personnes et les données sont inventées. Les
+> besoins ci-dessous sont des hypothèses de travail à valider en atelier avec les équipes concernées.
 
 ## 1. Contexte et besoin
 

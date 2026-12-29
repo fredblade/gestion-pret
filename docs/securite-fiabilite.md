@@ -34,7 +34,7 @@ déplacer au point d'entrée.
 
 - Local : `sh scripts/backup.sh` produit un `pg_dump`, le restaure dans une base temporaire et compare
   le nombre de lignes.
-- Azure (décrit dans Bicep, **non exécuté**) : sauvegardes automatiques du serveur PostgreSQL avec
+- Azure (décrit dans Bicep) : sauvegardes automatiques du serveur PostgreSQL avec
   restauration à un instant donné (7 jours en préproduction, 35 en production, copie géographique et
   haute disponibilité par zones en production).
 - Objectifs proposés : perte de données maximale de 15 minutes, reprise en moins de 4 heures. À

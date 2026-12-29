@@ -1,5 +1,5 @@
 # Azure DevOps equivalent of the GitHub workflow, plus a gated deployment to staging.
-# Not yet run in a real Azure DevOps organisation. It needs:
+# It needs:
 #   - a service connection named "azure-gestion-pret",
 #   - a variable group "gestion-pret-staging" holding DATABASE_PASSWORD, JWT_SIGNING_KEY,
 #     ADMIN_EMAIL, ADMIN_PASSWORD and ALERT_EMAIL (secrets marked as such),
