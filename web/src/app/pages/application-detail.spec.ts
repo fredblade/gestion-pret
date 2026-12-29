@@ -119,4 +119,18 @@ describe('ApplicationDetailPage', () => {
     expect(element.textContent).toContain('Un commentaire est requis');
     http.expectNone('/api/applications/a1/decision');
   });
+
+  it('keeps a comment being typed when the finished action did not use it', async () => {
+    const { element, buttons, http, fixture } = await render(file(['StartReview', 'Recommend'], true));
+    const textarea = element.querySelector('textarea')!;
+
+    buttons()[0].click();
+    textarea.value = 'Saisie en cours';
+    textarea.dispatchEvent(new Event('input'));
+    http.expectOne('/api/applications/a1/start-review').flush(file(['Recommend'], true));
+    http.expectOne('/api/applications/a1/audit').flush({ chainValid: true, entries: [] });
+    await fixture.whenStable();
+
+    expect(element.querySelector('textarea')!.value).toBe('Saisie en cours');
+  });
 });

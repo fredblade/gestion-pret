@@ -103,7 +103,8 @@ export class ApplicationDetailPage implements OnInit {
       })
       .subscribe({
         next: (updated) => {
-          this.comment = '';
+          // Keep what is being typed when the action did not use it.
+          if (button.needsComment) this.comment = '';
           this.busy.set(false);
           this.show(updated);
         },
