@@ -1,4 +1,4 @@
-import { CurrencyPipe, PercentPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ApiService } from '../core/api';
 import { errorMessage } from '../core/errors';
@@ -8,7 +8,7 @@ import { BarList } from '../shared/bar-list';
 import { DecisionChart } from '../shared/decision-chart';
 
 @Component({
-  imports: [CurrencyPipe, PercentPipe, BarList, DecisionChart],
+  imports: [CurrencyPipe, DecimalPipe, PercentPipe, BarList, DecisionChart],
   template: `
     <div class="heading">
       <h1>Tableau de bord</h1>
@@ -39,7 +39,7 @@ import { DecisionChart } from '../shared/decision-chart';
           ><strong>{{ d.approvedAmount | currency: 'CAD' : 'symbol-narrow' : '1.0-0' }}</strong>
         </div>
         <div class="card">
-          <span>Délai médian de décision</span><strong>{{ d.medianDaysToDecision }} j</strong>
+          <span>Délai médian de décision</span><strong>{{ d.medianDaysToDecision | number: '1.0-1' }} j</strong>
         </div>
         <div class="card">
           <span>Dérogations au score</span><strong>{{ d.overrides }}</strong>
