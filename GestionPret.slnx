@@ -4,4 +4,7 @@
     <Project Path="src/GestionPret.Domain/GestionPret.Domain.csproj" />
     <Project Path="src/GestionPret.Infrastructure/GestionPret.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GestionPret.UnitTests/GestionPret.UnitTests.csproj" />
+  </Folder>
 </Solution>
