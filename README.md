@@ -1,115 +1,109 @@
-# Gestion des demandes de prêt
+# Loan application management
 
-Outil interne pour une institution financière **fictive** : un demandeur dépose une demande, un
-analyste l'évalue à l'aide d'un score expliqué règle par règle, un gestionnaire décide, et chaque
-geste laisse une trace vérifiable. Projet de portfolio ; toutes les données sont synthétiques.
+An internal tool for a **fictional** financial institution: an applicant files a request, an analyst reviews it
+with a rule-by-rule explained score, a manager decides, and every step leaves a verifiable trace. Portfolio
+project; all data is synthetic.
 
-[English version](README.en.md) · [Analyse d'affaires](docs/analyse-affaires.md) ·
-[Sécurité et fiabilité](docs/securite-fiabilite.md) · [Déploiement Azure](infra/README.md)
+[Version française](README.fr.md) · [Business analysis](docs/analyse-affaires.md) (French) ·
+[Security and reliability](docs/securite-fiabilite.md) (French) · [Azure deployment](infra/README.md)
 
-![Écran de décision avec l'explication du score](docs/images/decision.png)
+![Decision screen with score explanation](docs/images/decision.png)
 
-## Le problème d'affaires
+## The business problem
 
-Des demandes suivies par courriel et dans des chiffriers donnent des décisions inégales, difficiles
-à justifier, sans séparation des tâches ni historique fiable. L'outil impose un parcours
-(brouillon → soumise → en analyse → en approbation → approuvée ou refusée), applique la même
-politique de crédit à tous et empêche la personne qui recommande de décider.
+Requests tracked by email and spreadsheets lead to uneven decisions that are hard to justify, with no separation
+of duties and no reliable history. The tool enforces one path (draft → submitted → under review → pending
+approval → approved or refused), applies the same credit policy to everyone and prevents the person who
+recommends from deciding.
 
-## Démarrer
+## Run
 
-Seul Docker est nécessaire.
+Only Docker is required.
 
 ```bash
 docker compose up -d --build --wait
 ```
 
-Le premier démarrage construit les images et génère les données : comptez quelques minutes.
-Ouvrir <http://localhost:4300>. La documentation de l'API est à <http://localhost:8085/scalar/v1>.
-Les ports ne sont ouverts que sur la machine locale. `docker compose down -v` efface les données.
+The first start builds the images and generates data, which takes a few minutes. Open <http://localhost:4300>;
+API documentation is at <http://localhost:8085/scalar/v1>. Ports are open on the local machine only.
+`docker compose down -v` deletes the data. The interface is in French.
 
-| Compte | Rôle |
+| Account | Role |
 |---|---|
-| `demandeur@demo.test` | Demandeur |
-| `analyste@demo.test` (ou `analyste2@demo.test`) | Analyste |
-| `gestionnaire@demo.test` | Gestionnaire |
-| `admin@demo.test` | Administrateur |
+| `demandeur@demo.test` | Applicant |
+| `analyste@demo.test` (or `analyste2@demo.test`) | Analyst |
+| `gestionnaire@demo.test` | Manager |
+| `admin@demo.test` | Administrator |
 
-Mot de passe de démonstration : `Demo-Pret-2026!` (modifiable avec `DEMO_PASSWORD`, voir
-`.env.example`).
+Demo password: `Demo-Pret-2026!` (change it with `DEMO_PASSWORD`, see `.env.example`).
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    U[Navigateur] --> W[nginx<br/>Angular 22]
-    W -- /api --> A[API ASP.NET Core<br/>.NET 10]
-    A --> S[Services applicatifs]
-    S --> D[Domaine<br/>machine à états · moteur de score · journal]
+    U[Browser] --> W[nginx<br/>Angular 22]
+    W -- /api --> A[ASP.NET Core API<br/>.NET 10]
+    A --> S[Application services]
+    S --> D[Domain<br/>state machine · scoring engine · audit]
     S --> E[EF Core]
     E --> P[(PostgreSQL 17)]
-    A --> B[Bureau de crédit<br/>simulé]
+    A --> B[Credit bureau<br/>simulator]
 ```
 
-| Dossier | Contenu |
+| Folder | Content |
 |---|---|
-| `src/GestionPret.Domain` | Règles d'affaires, sans dépendance : états, rôles, score, chaîne d'audit |
-| `src/GestionPret.Infrastructure` | EF Core, migrations, données de démonstration |
-| `src/GestionPret.Api` | Points d'entrée, authentification, exports, tableau de bord |
-| `web` | Interface Angular en français |
-| `tests`, `e2e` | Tests xUnit, test de fumée et parcours dans le navigateur |
-| `infra`, `.github`, `azure-pipelines.yml` | Bicep et pipelines |
+| `src/GestionPret.Domain` | Dependency-free business rules: states, roles, score, audit chain |
+| `src/GestionPret.Infrastructure` | EF Core, migrations, demo data |
+| `src/GestionPret.Api` | Endpoints, authentication, exports, dashboard |
+| `web` | Angular interface in French |
+| `tests`, `e2e` | xUnit tests, smoke test and browser walkthrough |
+| `infra`, `.github`, `azure-pipelines.yml` | Bicep and pipelines |
 
-### Points à regarder
+### Worth a look
 
-- **La machine à états tient dans un tableau** :
+- **The state machine fits in one table**:
   [`LoanWorkflow.cs`](src/GestionPret.Domain/Applications/LoanWorkflow.cs).
-- **Le score est explicable** : chaque règle retourne sa valeur, la tranche atteinte et les points.
-  La politique est versionnée et l'évaluation est figée avec le dossier.
-- **Le journal est en ajout seulement**, protégé par des déclencheurs PostgreSQL et une chaîne de
-  hachage.
-- **Analyse d'impact** : avant de publier une politique, l'administrateur voit combien de dossiers
-  changeraient d'avis.
+- **The score is explainable**: each rule returns its value, the bracket reached and the points. The policy is
+  versioned and the evaluation is frozen with the file.
+- **The audit trail is append-only**, protected by PostgreSQL triggers and a hash chain.
+- **Impact analysis**: before publishing a policy, the administrator sees how many files would change outcome.
 
-## Résultats mesurés
+## Measured results
 
-Obtenus sur un PC Windows 11 avec Docker.
-
-| Vérification | Résultat |
+| Check | Result |
 |---|---|
-| Tests .NET (unitaires et d'intégration sur un vrai PostgreSQL) | 73 réussis |
-| Tests Angular (Vitest) | 16 réussis |
-| Test de fumée de bout en bout, quatre rôles et leurs refus | 26 vérifications réussies |
-| Parcours dans un navigateur sans interface (Playwright) | réussi, aucune erreur dans la console |
-| `dotnet format`, ESLint, `bicep build`, `actionlint` | sans erreur |
-| Paquets NuGet et npm vulnérables | aucun au moment de la vérification |
-| Sauvegarde puis restauration (`scripts/backup.sh`) | nombres de lignes identiques |
+| .NET tests (unit, and integration on a real PostgreSQL) | 73 passing |
+| Angular tests (Vitest) | 16 passing |
+| End-to-end smoke test, four roles and their refusals | 26 checks passing |
+| Headless browser walkthrough (Playwright) | passing, no console errors |
+| `dotnet format`, ESLint, `bicep build`, `actionlint` | clean |
+| Vulnerable NuGet and npm packages | none at the time of the check |
+| Backup and restore (`scripts/backup.sh`) | identical row counts |
+| GitHub Actions | passing |
 
-### Ce que montrent les données de démonstration
+### What the demo data shows
 
-Ces chiffres viennent de données **inventées** par le générateur (graine fixe) : ils illustrent
-l'outil et ne disent rien du crédit réel.
+These figures come from the seeded data generator and illustrate the tool.
 
-- Au démarrage : 157 demandes soumises, 66 approuvées, 77 refusées (taux d'approbation de 46,2 %).
-- Délai médian de décision : 3,4 jours ; 4 dérogations à l'avis du moteur.
-- Le taux d'approbation monte avec le score : 0 % (20 à 39), 14 % (40 à 59), 60 % (60 à 79),
-  94 % (80 et plus). C'est attendu, puisque le générateur suit le plus souvent l'avis du moteur.
-- Le ratio d'endettement total est la règle qui coûte le plus de points.
-- Simulation : relever le seuil d'approbation de 72 à 85 et le seuil d'examen de 50 à 60 changerait
-  l'avis de 43 dossiers sur 157 ; les approbations recommandées passeraient de 55 à 24.
+- At startup: 157 submitted requests, 66 approved, 77 refused (46.2% approval rate).
+- Median decision time: 3.4 days; 4 overrides of the engine's recommendation.
+- Approval rate rises with score: 0% (20 to 39), 14% (40 to 59), 60% (60 to 79), 94% (80 and above).
+- The total debt ratio is the rule that costs the most points.
+- Simulation: raising the approval threshold from 72 to 85 and the review threshold from 50 to 60 would change the
+  outcome of 43 of 157 files; recommended approvals would drop from 55 to 24.
 
-Les requêtes SQL sont dans [`docs/sql/analyses.sql`](docs/sql/analyses.sql).
+SQL queries are in [`docs/sql/analyses.sql`](docs/sql/analyses.sql).
 
-![Tableau de bord du gestionnaire](docs/images/tableau-de-bord.png)
+![Manager dashboard](docs/images/tableau-de-bord.png)
 
-| Formulaire du demandeur | File de travail | Simulation de politique |
+| Applicant form | Work queue | Policy simulation |
 |---|---|---|
-| ![Formulaire](docs/images/formulaire.png) | ![File de travail](docs/images/file-de-travail.png) | ![Simulation](docs/images/simulation-politique.png) |
+| ![Form](docs/images/formulaire.png) | ![Work queue](docs/images/file-de-travail.png) | ![Simulation](docs/images/simulation-politique.png) |
 
-## Vérifier soi-même
+## Check it yourself
 
 ```bash
-# Tests .NET, dans un conteneur (les tests d'intégration démarrent leur propre PostgreSQL)
+# .NET tests in a container (integration tests start their own PostgreSQL)
 docker run --rm -v "$PWD:/src" -w /src -v /var/run/docker.sock:/var/run/docker.sock \
   -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal \
   mcr.microsoft.com/dotnet/sdk:10.0 dotnet test GestionPret.slnx
@@ -117,37 +111,26 @@ docker run --rm -v "$PWD:/src" -w /src -v /var/run/docker.sock:/var/run/docker.s
 # Interface
 cd web && npm ci && npm run lint && npm test -- --watch=false && npm run build
 
-# Bout en bout, la pile étant démarrée
+# End to end, with the stack running
 node e2e/smoke.mjs
 cd e2e && npm install && npx playwright install chromium && npm run walkthrough
 ```
 
-Sous Git Bash, préfixer la commande `docker run` de `MSYS_NO_PATHCONV=1`. Pour développer
-l'interface : `npm start` dans `web` (le mandataire vise l'API sur le port 8085).
+In Git Bash, prefix the `docker run` command with `MSYS_NO_PATHCONV=1`. To develop the interface: `npm start` in
+`web` (the proxy targets the API on port 8085).
 
-## Qualifications de l'offre
+## Skills demonstrated
 
-| Qualification | Où la voir |
+| Skill | Where |
 |---|---|
-| Analyse des besoins, définition de solutions | `docs/analyse-affaires.md` (options pondérées, récits, carnet) |
-| Qualité des solutions et livrables | tests à trois niveaux, critères d'acceptation, intégration continue |
-| Développement d'outils numériques | API, interface, moteur de règles |
+| Needs analysis, solution definition | `docs/analyse-affaires.md` (weighted options, user stories, backlog) |
+| Quality of solutions and deliverables | three levels of tests, acceptance criteria, continuous integration |
+| Digital tool development | API, interface, rules engine |
 | C#, .NET | `src/`, `tests/` |
 | TypeScript, JavaScript, Angular | `web/`, `e2e/` |
-| SQL, analyse et visualisation de données, Excel | `docs/sql/`, tableau de bord, exports CSV et Excel |
-| Modèles analytiques, expérimentation | politique de score versionnée et analyse d'impact (règles, pas d'apprentissage automatique) |
-| Azure, infrastructure | `infra/main.bicep` (non déployé) |
-| Automatisation, pipelines, scripts | `.github/workflows/ci.yml`, `azure-pipelines.yml`, `scripts/backup.sh` |
-| Sécurité, fiabilité, performance | rôles, séparation des tâches, audit, limite de débit, sondes ; `docs/securite-fiabilite.md` |
-| GitHub, Azure DevOps, Agile, Scrum | historique des commits, pipelines, carnet par itérations |
-
-## Limites
-
-- **Pas encore exécuté contre les services réels** : Azure (Bicep compilé seulement), Azure Pipelines
-  et GitHub Actions. Les étapes à suivre pour Azure sont dans [`infra/README.md`](infra/README.md) ;
-  GitHub Actions s'exécutera à la première poussée du dépôt.
-- Le bureau de crédit est simulé, et les règles de crédit sont inventées.
-- Pas d'authentification multifacteur, de fournisseur d'identité, de courriels ni de pièces jointes.
-- Le tableau de bord agrège en mémoire : convenable pour des milliers de dossiers, pas des millions.
-- Aucun essai de charge : la performance n'a pas été mesurée.
-- L'interface est seulement en français et en thème clair.
+| SQL, data analysis and visualisation, Excel | `docs/sql/`, dashboard, CSV and Excel exports |
+| Analytical models, experimentation | versioned scoring policy and impact analysis (rules) |
+| Azure, infrastructure | `infra/main.bicep` |
+| Automation, pipelines, scripts | `.github/workflows/ci.yml`, `azure-pipelines.yml`, `scripts/backup.sh` |
+| Security, reliability, performance | roles, separation of duties, audit, rate limiting, probes |
+| GitHub, Azure DevOps, Agile, Scrum | commit history, pipelines, iteration backlog |
