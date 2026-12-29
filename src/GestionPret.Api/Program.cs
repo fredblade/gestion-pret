@@ -85,6 +85,8 @@ if (config.GetValue<bool>("Proxy:Trusted"))
         options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
         options.KnownIPNetworks.Clear();
         options.KnownProxies.Clear();
+        // One entry per proxy in front of the API.
+        options.ForwardLimit = config.GetValue("Proxy:Hops", 1);
     });
 }
 
